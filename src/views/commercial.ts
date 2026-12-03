@@ -48,6 +48,8 @@ import { setAgentDraft } from './agents.ts';
 import { commercialTabs, openProposalForm, proposalsOfOpportunity, renderProposalDetail, renderProposals } from './proposals.ts';
 import { findProposal } from './proposals.ts';
 import { renderCallToday } from './call-today.ts';
+import { renderRaiox } from './raiox.ts';
+import { answeredCount, raioxOf } from '../domain/raiox.ts';
 
 const ui = {
   mode: 'funil' as 'funil' | 'lista',
@@ -605,6 +607,17 @@ function infoItem(label: string, value: SafeHtml | string | null | undefined): S
   return html`<div class="info__item"><dt>${label}</dt><dd>${value || html`<span class="muted">—</span>`}</dd></div>`;
 }
 
+function raioxPanel(opp: Opportunity): SafeHtml {
+  const r = raioxOf(opp, new Date());
+  const done = answeredCount(r);
+  return panel({
+    title: 'Raio-x digital',
+    icon: 'file',
+    body: html`<p class="muted small">${done ? `${done} de 6 pontos marcados.` : 'Checklist do que o lead tem na internet, que vira um PDF com o nome dele para a abordagem.'}${r.sentAt ? ` Enviado em ${formatShortDate(r.sentAt)}.` : ''}</p>
+      <a class="btn btn--secondary btn--block" href="#/comercial/${opp.id}/raio-x">${icon('file', 16)} ${done ? 'Abrir raio-x' : 'Fazer raio-x'}</a>`,
+  });
+}
+
 function renderDetail(opp: Opportunity): SafeHtml {
   const { data } = store();
   const t = today();
@@ -619,6 +632,7 @@ function renderDetail(opp: Opportunity): SafeHtml {
       back: { href: '#/comercial', label: 'Comercial' },
       subtitle: html`${badge(stageLabel(data, opp.stage), stageTone(data, opp.stage))} ${demoTag(opp)} <span class="muted">${opp.segment}</span>`,
       actions: html`
+        <a class="btn btn--primary" href="#/comercial/${opp.id}/raio-x">${icon('file', 16)} Raio-x</a>
         ${button({ label: 'Preparar para o agente comercial', action: 'opportunity:to-agent', icon: 'agents', data: { id: opp.id } })}
         ${button({ label: 'Editar', action: 'opportunity:edit', icon: 'edit', data: { id: opp.id } })}
       `,
@@ -706,6 +720,7 @@ function renderDetail(opp: Opportunity): SafeHtml {
           `,
         })}
         ${contactPanel(opp)}
+        ${raioxPanel(opp)}
         ${panel({
           title: 'Propostas',
           icon: 'file',
@@ -823,6 +838,8 @@ export const commercialView: View = {
       ? findProposal(store().data, route.params[1])?.title ?? 'Propostas'
       : route.params[0] === 'funil'
       ? 'Funil'
+      : route.params[1] === 'raio-x'
+      ? `Raio-x · ${findOpportunity(store().data, route.params[0])?.company ?? ''}`
       : findOpportunity(store().data, route.params[0])?.company ?? 'Quem chamar hoje',
   render: (route: Route) => {
     if (route.params[0] === 'relatorios') return renderReports();
@@ -836,6 +853,7 @@ export const commercialView: View = {
     if (route.params[0] === 'funil') return renderOverview();
     if (route.params[0]) {
       const opp = findOpportunity(store().data, route.params[0]);
+      if (opp && route.params[1] === 'raio-x') return renderRaiox(opp);
       if (opp) return renderDetail(opp);
       return html`${pageHeader({ title: 'Oportunidade não encontrada', back: { href: '#/comercial', label: 'Comercial' } })}
         <div class="panel">${emptyState({ icon: 'commercial', title: 'Esta oportunidade não existe ou foi excluída.' })}</div>`;

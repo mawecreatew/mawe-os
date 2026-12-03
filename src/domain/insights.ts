@@ -8,6 +8,7 @@ import { APPROACH_STAGE, WARMUP_STAGE } from './cadence.ts';
 import { contractState, contractsEndingSoon } from './clientcare.ts';
 import { deliveryAlerts } from './delivery.ts';
 import { siteStatsMissing } from './sitereport.ts';
+import { routineSubtitle, routinesDue } from './monthly.ts';
 import { followStatus } from './commercial.ts';
 import { upcomingBills } from './finance.ts';
 import { WON_STAGE, isOpenStage, openStages } from './labels.ts';
@@ -16,7 +17,7 @@ import type { AppData, ID, Opportunity } from './types.ts';
 
 // ---------------------------------------------------------------- Foco de hoje
 
-export type FocusKind = 'followup' | 'task' | 'bill' | 'delivery' | 'domain' | 'aftersales' | 'contract' | 'site' | 'preview' | 'payment';
+export type FocusKind = 'followup' | 'task' | 'bill' | 'delivery' | 'domain' | 'aftersales' | 'contract' | 'site' | 'preview' | 'payment' | 'routine';
 
 export interface FocusItem {
   key: string;
@@ -31,6 +32,8 @@ export interface FocusItem {
   ownerIds: ID[];
   /** Tarefa: id para marcar como concluída. */
   taskId?: ID;
+  /** Rotina do mês: id e mês (AAAA-MM) para marcar como feita. */
+  routine?: { id: ID; month: string };
   /** Conta: chave do movimento para marcar como paga/recebida. */
   movementKey?: string;
   /** Conta: entrada (a receber) ou saída (a pagar). */
@@ -220,7 +223,22 @@ export function todayFocus(data: AppData, today: ISODate, options: { finance: bo
     });
   }
 
-  const weight: Record<FocusKind, number> = { followup: 0, payment: 1, bill: 1, preview: 2, delivery: 2, task: 3, aftersales: 4, contract: 5, site: 6, domain: 7 };
+  // Rotinas do mês (dia 1 e último dia): ficam até serem marcadas como feitas.
+  for (const due of routinesDue(data, today)) {
+    items.push({
+      key: `r:${due.routine.id}:${due.month}`,
+      kind: 'routine',
+      title: due.routine.title,
+      subtitle: routineSubtitle(data, due),
+      date: due.date,
+      overdue: due.overdue,
+      href: '#/avisos',
+      ownerIds: due.routine.ownerIds,
+      routine: { id: due.routine.id, month: due.month },
+    });
+  }
+
+  const weight: Record<FocusKind, number> = { followup: 0, payment: 1, bill: 1, preview: 2, delivery: 2, routine: 3, task: 3, aftersales: 4, contract: 5, site: 6, domain: 7 };
   return items.sort((a, b) => a.date.localeCompare(b.date) || weight[a.kind] - weight[b.kind] || a.title.localeCompare(b.title));
 }
 

@@ -20,13 +20,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html { font-synthesis-weight: none; }
+
 h1, h2, h3, h4, p {
   margin: 0;
 }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--ink-900);
 }

@@ -90,6 +90,7 @@ export const FOCUS_META: Record<FocusKind, { icon: IconName; label: string }> = 
   site: { icon: 'globe', label: 'Relatório do site' },
   preview: { icon: 'clock', label: 'Prévia' },
   payment: { icon: 'wallet', label: 'Pagamento' },
+  routine: { icon: 'repeat', label: 'Rotina do mês' },
 };
 
 export function focusRow(item: FocusItem, t: string): SafeHtml {
@@ -98,7 +99,9 @@ export function focusRow(item: FocusItem, t: string): SafeHtml {
   const [, m, d] = item.date.split('-');
   const check = item.taskId
     ? html`<input type="checkbox" class="check" data-change="task:toggle" data-id="${item.taskId}" aria-label="Concluir: ${item.title}" />`
-    : item.movementKey
+    : item.routine
+      ? html`<input type="checkbox" class="check" data-change="monthly:done" data-id="${item.routine.id}" data-month="${item.routine.month}" aria-label="Marcar como feita: ${item.title}" />`
+      : item.movementKey
       ? html`<input type="checkbox" class="check" data-change="finance:toggle" data-key="${item.movementKey}" ${allowed('finance:edit') ? '' : 'disabled'}
           aria-label="Marcar como ${item.billKind === 'entrada' ? 'recebida' : 'paga'}: ${item.title}" />`
       : '';

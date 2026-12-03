@@ -2,71 +2,79 @@
  * Tokens de design da Mawe Create.
  * Altere as cores e fontes aqui — o restante do sistema usa estas variáveis.
  */
+@font-face { font-family: "Instrument Serif"; src: url("../../public/fonts/InstrumentSerif-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../public/fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("../../public/fonts/InstrumentSans.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Fraunces"; font-weight: 100 900; src: url("../../public/fonts/Fraunces.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; src: url("../../public/fonts/Fraunces-Italic.ttf") format("truetype"); font-display: swap; }
+
 :root {
-  /* Marrom (cor principal) */
-  --brown-950: #22170f;
-  --brown-900: #2a211c; /* fundo oficial das logos */
-  --brown-800: #3a2a20;
-  --brown-700: #4d392b;
-  --brown-600: #6a503d;
-  --brown-500: #8a6c56;
-  --brown-300: #b9a08c;
+  /* Tinta (cor principal: menu, botões e textos fortes). Nome "brown" mantido para não quebrar as telas. */
+  --brown-950: #0e1118;
+  --brown-900: #161a23; /* tinta oficial da marca */
+  --brown-800: #1f2430;
+  --brown-700: #2c3242;
+  --brown-600: #454b5c;
+  --brown-500: #6b6873;
+  --brown-300: #a9a7b0;
 
-  /* Creme e neutros claros */
-  --cream-0: #fffdf9;
-  --cream-50: #fbf8f2;
-  --cream-100: #f5efe6;
-  --cream-200: #ece3d6;
-  --cream-300: #ddd1bf;
+  /* Papel e neutros claros */
+  --cream-0: #fdfbfa;
+  --cream-50: #f8f5f3;
+  --cream-100: #f1ece8; /* papel oficial */
+  --cream-200: #e7e0dc;
+  --cream-300: #d9d0cc;
 
-  /* Dourado discreto — usar com moderação, só em detalhes */
-  --gold-600: #8c6a37;
-  --gold-500: #b18d57; /* dourado oficial */
-  --gold-300: #d8c39c;
-  --gold-100: #f2e8d5;
+  /* Vinho (destaque). Nome "gold" mantido para não quebrar as telas. */
+  --gold-600: #561725;
+  --gold-500: #6b1e2e; /* vinho oficial */
+  --gold-300: #e9c6cc; /* rosa oficial */
+  --gold-100: #f6e4e8;
 
-  /* Texto */
-  --text: #2a1d16;
-  --text-2: #5c4a3d;
-  --text-3: #87735f;
-  --text-on-dark: #efe8dc; /* creme oficial */
-  --text-on-dark-2: #bfae9c;
+  /* Fontes da marca, servidas pelo próprio sistema (sem serviço externo). */
+/* Texto */
+  --text: #161a23;
+  --text-2: #4e4b56;
+  --text-3: #7a7781;
+  --text-on-dark: #f1ece8; /* papel oficial */
+  --text-on-dark-2: #a9a7b0;
 
   /* Superfícies */
   --bg: var(--cream-100);
   --surface: var(--cream-0);
   --surface-2: var(--cream-50);
-  --line: #e5dccd;
+  --line: #e4dcd8;
   --line-strong: var(--cream-300);
 
   /* Tons de status (suaves, coerentes com a paleta) */
-  --neutral-fg: #5c4a3d;  --neutral-bg: #efe8dd;
+  --neutral-fg: #4e4b56;  --neutral-bg: #ece6e2;
   --info-fg: #3d566c;     --info-bg: #e5ecf0;
-  --progress-fg: #5a4330; --progress-bg: #ede2d3;
+  --progress-fg: #454b5c; --progress-bg: #e7e2df;
   --warning-fg: #855610;  --warning-bg: #f6e9cf;
   --success-fg: #3c5f40;  --success-bg: #e3ecdf;
   --danger-fg: #983a2c;   --danger-bg: #f6e1dc;
-  --accent-fg: #7a5a28;   --accent-bg: var(--gold-100);
+  --accent-fg: #6b1e2e;   --accent-bg: var(--gold-100);
 
   /* Cores do calendário de conteúdo (uma por cliente; 0 = MaweCreate) */
-  --cal-0-bg: #3a2a20; --cal-0-fg: #efe8dc;
+  --cal-0-bg: #161a23; --cal-0-fg: #f1ece8;
   --cal-1-bg: #e5ecf0; --cal-1-fg: #3d566c;
   --cal-2-bg: #e3ecdf; --cal-2-fg: #3c5f40;
   --cal-3-bg: #f6e9cf; --cal-3-fg: #855610;
   --cal-4-bg: #f6e1dc; --cal-4-fg: #983a2c;
   --cal-5-bg: #ece3f1; --cal-5-fg: #5d4472;
-  --cal-6-bg: #f2e8d5; --cal-6-fg: #7a5a28;
+  --cal-6-bg: #f6e4e8; --cal-6-fg: #6b1e2e;
   --cal-7-bg: #e1ece9; --cal-7-fg: #335c56;
 
   /* Gráficos do Painel */
   --chart-line: var(--brown-800);
   --chart-fill: var(--gold-500);
-  --chart-expense: #c0786a;
-  --chart-grid: #ebe2d4;
+  --chart-expense: #c98a96;
+  --chart-grid: #ebe5e1;
 
   /* Tipografia */
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", "Book Antiqua", Georgia, serif;
-  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-logo: "Fraunces", Georgia, serif;
+  --font-body: "Instrument Sans", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
 
   --text-xs: 0.75rem;
@@ -94,13 +102,13 @@
   --radius: 10px;
   --radius-lg: 14px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(42 29 22 / 0.05);
-  --shadow: 0 1px 2px rgb(42 29 22 / 0.04), 0 4px 14px rgb(42 29 22 / 0.05);
-  --shadow-lg: 0 10px 40px rgb(34 23 15 / 0.18);
+  --shadow-sm: 0 1px 2px rgb(22 26 35 / 0.05);
+  --shadow: 0 1px 2px rgb(22 26 35 / 0.04), 0 4px 14px rgb(22 26 35 / 0.05);
+  --shadow-lg: 0 10px 40px rgb(14 17 24 / 0.18);
 
   --sidebar-width: 264px;
   --content-max: 1320px;
-  --focus-ring: 0 0 0 3px rgb(176 138 82 / 0.35);
+  --focus-ring: 0 0 0 3px rgb(107 30 46 / 0.3);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /*
@@ -129,32 +137,49 @@
   --menu-active: rgb(243 235 223 / 0.1);
   --menu-active-text: var(--cream-0);
   --menu-line: rgb(243 235 223 / 0.08);
-  --menu-accent: var(--gold-500);
+  --menu-accent: var(--gold-300);
   --menu-count: rgb(243 235 223 / 0.12);
   --menu-button-line: rgb(243 235 223 / 0.28);
-  --menu-accent-text: #241a12;
+  --menu-accent-text: #161a23;
 
   /* Cores das notas do bloco de notas (misturadas com o fundo do tema). */
   --note-rosa: #e7a3b5; --note-verde: #9ccaa5; --note-azul: #9db8d8; --note-amarelo: #edd08a;
 
   /* Arcos do Início (uma cor por atalho). */
-  --arch-gold: #c9a46a; --arch-rose: #c98b8b; --arch-plum: #a77c9b; --arch-blue: #7f95b5; --arch-green: #7fa58a; --arch-amber: #d0a15a;
+  --arch-gold: #b5576c; --arch-rose: #c98b8b; --arch-plum: #a77c9b; --arch-blue: #7f95b5; --arch-green: #7fa58a; --arch-amber: #d0a15a;
 
   /* Fundo da logo oficial (o arquivo PNG não é transparente). */
-  --logo-plate: #29211b;
+  --logo-plate: #161a23;
 
   /* Documentos (proposta, contrato, manuais): sempre com as cores da marca, em qualquer tema. */
-  --doc-paper: #fffdf9;
-  --doc-ink: #2a1d16;
-  --doc-muted: #6f5d4f;
-  --doc-line: #e5dccd;
-  --doc-band: #2a211c;
-  --doc-band-text: #efe8dc;
-  --doc-gold: #b18d57;
-  --doc-highlight: #f2e8d5;
+  --doc-paper: #fdfbfa;
+  --doc-ink: #161a23;
+  --doc-muted: #5e5b66;
+  --doc-line: #e4dcd8;
+  --doc-band: #161a23;
+  --doc-band-text: #f1ece8;
+  --doc-gold: #6b1e2e;
+  --doc-rose: #e9c6cc;
+  --doc-highlight: #f6e4e8;
+
+  /* Raio-x digital (PDF no formato celular): sempre com as cores da marca. */
+  --rx-ink: #161a23;
+  --rx-paper: #f1ece8;
+  --rx-wine: #6b1e2e;
+  --rx-rose: #e9c6cc;
+  --rx-card: #faf7f5;
+  --rx-line: #dcd3cf;
+  --rx-muted: #4e4b56;
+  --rx-soft: #7a7781;
+  --rx-on-dark: #e4dfdc;
+  --rx-on-dark-2: #b9b6be;
+  --rx-on-wine: #ebd3d8;
+  --rx-ring-dark: #262c3a;
+  --rx-ring-wine: #84324a;
+  --rx-dark-line: #2e3546;
 
   /* Amostras da escolha de cores (fundo, menu, destaque de cada tema). */
-  --sample-mawe-bg: #f5efe6;    --sample-mawe-menu: #2a211c;    --sample-mawe-accent: #b18d57;
+  --sample-mawe-bg: #f1ece8;    --sample-mawe-menu: #161a23;    --sample-mawe-accent: #6b1e2e;
   --sample-vinho-bg: #f6eee9;   --sample-vinho-menu: #4a1621;   --sample-vinho-accent: #b0596a;
   --sample-oliva-bg: #f0eee4;   --sample-oliva-menu: #2c3520;   --sample-oliva-accent: #9a9a4c;
   --sample-rose-bg: #f8efee;    --sample-rose-menu: #43202f;    --sample-rose-accent: #c07f8b;
@@ -214,7 +239,7 @@
   /* Texto claro sobre fundos escuros. */
   --ink-950: #faf4ea; --ink-900: #f1e8da; --ink-800: #e4d7c4; --ink-700: #d2c1aa; --ink-600: #b9a68e; --ink-500: #9f8b75; --ink-300: #6f604f;
   --text: #ece3d5; --text-2: #c2b3a0; --text-3: #988873;
-  --text-on-dark: #efe8dc; --text-on-dark-2: #bfae9c;
+  --text-on-dark: #efe8dc; --text-on-dark-2: #a9a7b0;
   /* Botões e menu um pouco mais claros que o fundo, para se destacarem. */
   --brown-800: #4a3829; --brown-700: #5c4734;
   --gold-600: #d6b37c; --gold-500: #c9a46a; --gold-300: #8a7048;
