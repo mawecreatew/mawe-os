@@ -96,6 +96,8 @@ export function fillDefaults(data: AppData): AppData {
   if (!d.prospectRoutine.done || typeof d.prospectRoutine.done !== 'object') d.prospectRoutine.done = {};
   if (!Array.isArray(d.contentBank)) d.contentBank = [];
   if (!Array.isArray(d.learnings)) d.learnings = [];
+  if (!Array.isArray(d.monthlyRoutines)) d.monthlyRoutines = [];
+  if (!d.monthlyDone || typeof d.monthlyDone !== "object") d.monthlyDone = {};
   if (!d.goals || typeof d.goals !== 'object') d.goals = {};
   for (const s of d.services) if (!Array.isArray(s.packageItems)) s.packageItems = [];
   fillCategories(d);
@@ -194,6 +196,40 @@ const MIGRATIONS: Array<{ id: string; run: (d: AppData) => void }> = [
     // momento de cada uma e as mensagens novas (follow-ups, prévia, pagamento final...).
     id: '2026-11-mensagens-opcoes',
     run: (d) => organizeMessages(d),
+  },
+  {
+    // Raio-x digital (dez/2026): nova etapa no fim da área de Prospecção.
+    // Só entra se o manual já tem etapas e se a etapa ainda não existe.
+    id: '2026-12-raiox',
+    run: (d) => {
+      const list = d.processes ?? [];
+      if (!list.length || list.some((p) => p.id === 'proc_prosp_raiox')) return;
+      const area = list.find((p) => /prospec/i.test(p.area))?.area ?? 'Prospecção';
+      const order = Math.max(0, ...list.filter((p) => p.area === area).map((p) => p.order)) + 1;
+      const author = d.users.some((u) => u.id === 'maria') ? 'maria' : (d.users[0]?.id ?? 'maria');
+      list.push({
+        id: 'proc_prosp_raiox',
+        area,
+        order,
+        title: 'Raio-x digital do lead',
+        goal: 'Mostrar ao lead, com o nome dele, o que está afastando clientes hoje, antes de falar de preço.',
+        owner: 'Maria',
+        duration: 'Uns 15 minutos por lead',
+        steps: [
+          'Cadastrar o lead no Comercial e abrir o botão Raio-x',
+          'Olhar o Google, o Instagram e o site do lead e marcar os 6 pontos do checklist',
+          'Conferir as dores, os passos e as frases que vão no PDF (tirar o que não combina com o lead)',
+          'Copiar a mensagem de abordagem e mandar pedindo permissão para enviar a análise',
+          'Quando o lead responder, baixar o PDF e mandar pelo WhatsApp',
+          'Marcar como enviado e combinar o follow-up',
+        ],
+        tips: 'Nunca mandar o PDF sem pedir antes. Quem responde "pode mandar" já se comprometeu a olhar.',
+        stageName: null,
+        authorId: author,
+        updatedAt: '2026-12-03T12:00:00.000Z',
+      });
+      d.processes = list;
+    },
   },
 ];
 

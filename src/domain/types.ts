@@ -119,8 +119,56 @@ export interface Opportunity {
   closedAt?: ISODate | null;
   /** Recomeço da cadência ("Tentar de novo"): tentativas antes deste dia não contam. */
   cadenceFrom?: ISODate | null;
+  /** Raio-x digital do lead (checklist que vira PDF para a abordagem). */
+  raiox?: Raiox;
   createdAt: Timestamp;
   isDemo?: boolean;
+}
+
+// ---------------------------------------------------------------- Rotinas do mês
+
+export type RoutineWhen = 'inicio' | 'fim';
+
+export interface MonthlyRoutine {
+  id: ID;
+  /** O que fazer (ex.: "Enviar o relatório do site"). */
+  title: string;
+  /** `inicio` = dia 1; `fim` = último dia do mês. */
+  when: RoutineWhen;
+  /** Cliente ligado (vazio = rotina da agência). */
+  clientId: ID | null;
+  /** Responsáveis (vazio = agência toda). */
+  ownerIds: ID[];
+  /** Como fazer, em poucas linhas. */
+  howTo: string;
+  active: boolean;
+  createdAt: Timestamp;
+}
+
+// ---------------------------------------------------------------- Raio-x do lead
+
+export type RaioxStatus = 'tem' | 'incompleto' | 'nao_tem';
+
+/** Um ponto do checklist (site, Google, Instagram...). */
+export interface RaioxPoint {
+  status: RaioxStatus | null;
+  /** O que foi visto, em uma frase (vai para o PDF). */
+  note: string;
+}
+
+export interface Raiox {
+  /** Tipo de negócio (adapta os textos: "a clínica", "o restaurante"...). */
+  businessType: string;
+  /** Nome que aparece em destaque no PDF (padrão: nome da empresa). */
+  displayName: string;
+  /** Cidade (aparece na capa do PDF). */
+  city: string;
+  points: Record<string, RaioxPoint>;
+  /** Itens sugeridos que a equipe tirou do PDF (dores, passos e frases). */
+  excluded: string[];
+  updatedAt: Timestamp;
+  /** Dia em que o PDF foi enviado ao lead. */
+  sentAt: ISODate | null;
 }
 
 // ---------------------------------------------------------------- Clientes
@@ -999,6 +1047,10 @@ export interface AppData {
   contentBank?: ContentBankItem[];
   /** Aprendizados dos cursos, por tema. */
   learnings?: Learning[];
+  /** Rotinas do mês (dia 1 ou último dia): relatórios, cobranças, revisões... */
+  monthlyRoutines?: MonthlyRoutine[];
+  /** Rotinas feitas em cada mês (chave: id da rotina + ":" + AAAA-MM). */
+  monthlyDone?: Record<string, Timestamp>;
   meta: {
     /** `demo` = dados fictícios carregados; `empty` = base limpa para uso real local. */
     dataset: 'demo' | 'empty';

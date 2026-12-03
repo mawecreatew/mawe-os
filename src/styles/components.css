@@ -530,7 +530,7 @@ a.stat:hover { border-color: var(--line-strong); box-shadow: var(--shadow); colo
   transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 
-.input::placeholder { color: #a8968a; }
+.input::placeholder { color: #9c99a3; }
 .input:hover { border-color: var(--brown-300); }
 .input:focus { outline: none; border-color: var(--gold-500); box-shadow: var(--focus-ring); }
 .input:disabled { opacity: 0.6; cursor: not-allowed; }

@@ -10,6 +10,7 @@ import { findUser } from '../domain/selectors.ts';
 import type { ProcessStep } from '../domain/types.ts';
 import { allowed, requirePermission, store, today } from '../app/context.ts';
 import type { View } from '../app/view.ts';
+import type { Route } from '../core/router.ts';
 import { button, emptyState, pageHeader } from '../ui/components.ts';
 import { openDocument } from '../ui/document.ts';
 import { formActions, selectField, textareaField, textField } from '../ui/forms.ts';
@@ -145,33 +146,80 @@ function renderStep(step: ProcessStep, n: number, edit: boolean, first: boolean,
   </details>`;
 }
 
+/** Endereço de cada área na tela (ex.: "01. Prospecção" → "01-prospeccao"). */
+function areaSlug(area: string): string {
+  return area
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Separa o número do nome ("03. Fechamento" → 03 e "Fechamento"). */
+function areaParts(area: string, index: number): { n: string; name: string } {
+  const m = /^(\d+)[.)\s-]+\s*(.+)$/.exec(area.trim());
+  return m ? { n: m[1].padStart(2, '0'), name: m[2] } : { n: String(index + 1).padStart(2, '0'), name: area };
+}
+
+function areaCard(area: string, index: number, steps: ProcessStep[]): SafeHtml {
+  const { n, name } = areaParts(area, index);
+  const owners = [...new Set(steps.map((s) => s.owner).filter(Boolean))];
+  return html`<a class="proc-card" href="#/processos/${areaSlug(area)}">
+    <span class="proc-card__n">${n}</span>
+    <span class="proc-card__body">
+      <strong class="proc-card__title">${name}</strong>
+      <span class="proc-card__meta">${pluralize(steps.length, 'etapa', 'etapas')}${owners.length ? ` · ${owners.join(', ')}` : ''}</span>
+      ${steps.length ? html`<span class="proc-card__steps">${steps.slice(0, 3).map((s) => html`<span>${s.title}</span>`)}${steps.length > 3 ? html`<span class="muted">+ ${steps.length - 3}</span>` : ''}</span>` : html`<span class="proc-card__steps"><span class="muted">Nenhuma etapa escrita ainda</span></span>`}
+    </span>
+    <span class="proc-card__go" aria-hidden="true">${icon('chevronRight', 18)}</span>
+  </a>`;
+}
+
+function renderArea(area: string, index: number): SafeHtml {
+  const { data } = store();
+  const edit = allowed('library:edit');
+  const list = orderedProcesses(data).filter((s) => s.area === area);
+  const { n, name } = areaParts(area, index);
+  return html`
+    ${pageHeader({
+      title: `${n}. ${name}`,
+      back: { href: '#/processos', label: 'Processos' },
+      subtitle: pluralize(list.length, 'etapa', 'etapas'),
+      actions: edit ? button({ label: 'Nova etapa', action: 'process:new', variant: 'primary', icon: 'plus', data: { area } }) : undefined,
+    })}
+    ${list.length
+      ? html`<div class="proc-area__list">${list.map((s, i) => renderStep(s, i + 1, edit, i === 0, i === list.length - 1))}</div>`
+      : html`<div class="panel">${emptyState({ icon: 'route', title: 'Nenhuma etapa nesta área ainda', action: edit ? button({ label: 'Nova etapa', action: 'process:new', variant: 'primary', icon: 'plus', data: { area } }) : undefined })}</div>`}
+  `;
+}
+
 export const processesView: View = {
-  title: () => 'Processos',
-  render: () => {
+  title: (route: Route) => {
+    const areas = processAreas(store().data);
+    const i = areas.findIndex((a) => areaSlug(a) === route.params[0]);
+    return i >= 0 ? areaParts(areas[i], i).name : 'Processos';
+  },
+  render: (route: Route) => {
     const { data } = store();
     const steps = orderedProcesses(data);
     const edit = allowed('library:edit');
-    let n = 0;
+    const areas = processAreas(data);
+    if (route.params[0]) {
+      const i = areas.findIndex((a) => areaSlug(a) === route.params[0]);
+      if (i >= 0) return renderArea(areas[i], i);
+    }
     return html`
       ${pageHeader({
         title: 'Processos',
-        subtitle: `O jeito MaweCreate de trabalhar · ${pluralize(steps.length, 'etapa', 'etapas')}`,
+        subtitle: `O jeito MaweCreate de trabalhar · ${pluralize(areas.length, 'área', 'áreas')} · ${pluralize(steps.length, 'etapa', 'etapas')}`,
         actions: html`
           ${button({ label: 'Manual em PDF', action: 'process:pdf', icon: 'download' })}
           ${edit ? button({ label: 'Nova etapa', action: 'process:new', variant: 'primary', icon: 'plus' }) : ''}`,
       })}
-      <p class="section-intro">Cada etapa diz o objetivo, quem faz, quanto tempo leva e o passo a passo. É o que alguém novo na equipe lê primeiro. As etapas ligadas à produção aparecem dentro de cada projeto.</p>
+      <p class="section-intro">Cada card é uma área do trabalho, do primeiro contato à rotina da equipe. Abra o card para ver as etapas com o objetivo, quem faz, quanto tempo leva e o passo a passo. As etapas ligadas à produção aparecem também dentro de cada projeto.</p>
       ${steps.length
-        ? processAreas(data).map((area) => {
-            const list = steps.filter((s) => s.area === area);
-            return html`<section class="proc-area">
-              <header class="proc-area__head">
-                <h2 class="proc-area__title">${area}</h2>
-                ${edit ? button({ label: 'Adicionar etapa', iconOnly: true, icon: 'plus', variant: 'ghost', size: 'sm', action: 'process:new', data: { area } }) : ''}
-              </header>
-              <div class="proc-area__list">${list.map((s, i) => renderStep(s, ++n, edit, i === 0, i === list.length - 1))}</div>
-            </section>`;
-          })
+        ? html`<div class="proc-cards">${areas.map((area, i) => areaCard(area, i, steps.filter((s) => s.area === area)))}</div>`
         : html`<div class="panel">${emptyState({
             icon: 'route',
             title: 'Nenhuma etapa escrita ainda',

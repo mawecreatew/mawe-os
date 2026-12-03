@@ -959,10 +959,12 @@ try {
     await modal().getByRole('button', { name: 'Fechar' }).first().click();
   });
 
-  await step('processos: manual por área, nova etapa e manual em PDF', async () => {
+  await step('processos: cards por área, nova etapa e manual em PDF', async () => {
     await go('#/processos');
     await expectTitle('Processos');
-    assert.ok((await page.locator('details.proc').count()) >= 10);
+    assert.ok((await page.locator('a.proc-card').count()) >= 5);
+    await page.locator('a.proc-card').first().click();
+    await page.locator('details.proc').first().waitFor();
     await page.locator('details.proc summary').first().click();
     assert.ok((await page.locator('details.proc[open] .proc__steps li').count()) > 2);
     await page.getByRole('button', { name: 'Nova etapa' }).click();
@@ -970,6 +972,7 @@ try {
     await page.locator('dialog.modal textarea[name=steps]').fill('Primeiro passo\nSegundo passo');
     await submitModal();
     await page.locator('.proc__title', { hasText: 'Etapa de teste automatizado' }).waitFor();
+    await go('#/processos');
     await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
     await page.getByRole('button', { name: 'Manual em PDF' }).click();
     await page.locator('dialog.modal .doc__title', { hasText: 'Manual de processos' }).waitFor();
